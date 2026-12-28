@@ -13,7 +13,7 @@ Universe: 25 US large caps, 5 sectors (banks, energy, tech, healthcare, consumer
 3. **Factor regression.** $r_{i,t} = \alpha_i + \beta_i^\top F_t + \varepsilon_{i,t}$ by OLS over 60 days.
 4. **Ornstein-Uhlenbeck model.** The cumulative residual is fitted as an AR(1), giving the mean-reversion speed $\kappa$, the equilibrium level $m$, $\sigma_{eq}$, the half-life and the s-score $s = (X_L - m)/\sigma_{eq}$.
 5. **Rolling estimation.** The whole chain is re-estimated every day on trailing windows (252 days for the PCA, 60 days for the regression), with no look-ahead.
-6. **Trading rules.** Open at $|s| > 1.25$ (Avellaneda & Lee's entry threshold), close when the residual is back to equilibrium ($s = 0$), trade only if the half-life is below 30 days. Exiting at equilibrium rather than at Avellaneda & Lee's $-0.50$ / $+0.75$ cuts turnover by about 40% for the same gross Sharpe ratio (variants compared on 2011-2015). Higher entry thresholds and less frequent hedge rebalancing were also tested and did not help.
+6. **Trading rules.** Open at $|s| > 1.25$ (Avellaneda & Lee's entry threshold), close when the residual is back to equilibrium ($s = 0$), trade only if the half-life is below 30 days. With Avellaneda & Lee's exits ($-0.50$ / $+0.75$), transaction costs wiped out the gross return; since costs come mostly from opening and closing positions, exiting at equilibrium reduces round trips and cuts turnover by about 40% (from 28% to 17.5% of the book per day) for the same gross Sharpe ratio.
 7. **Hedged backtest.** Net positions $w = \theta - Q(\beta^\top\theta)$ are exactly factor-neutral ($\beta^\top w = 0$, checked numerically to $10^{-16}$). Transaction costs are proportional to the dollars traded.
 
 ## Results (2011-2018)
@@ -40,7 +40,7 @@ Returns are daily P&L divided by gross exposure.
 
 ## Limitations and next steps
 
-Limitations: survivorship bias in the stock selection, half-lives biased downward on 60-day windows, a simplified cost model (no borrow cost or market impact), $k = 3$ chosen on the full sample, and the exit rule chosen after comparing variants on 2011-2015.
+Limitations: survivorship bias in the stock selection, half-lives biased downward on 60-day windows, a simplified cost model (no borrow cost or market impact), $k = 3$ chosen on the full sample, and the exit rule changed after seeing the cost impact of Avellaneda & Lee's exits on this backtest (which slightly flatters the net results).
 
 Next steps: extend the universe to 100+ stocks (with about 13 simultaneous positions, diversification is the main lever), size positions by residual risk ($\pm 1/\sigma_{eq}$), use 5-6 factors (the Laloux et al. noise correction gives $k = 6$), tighten the half-life filter, and estimate time-varying betas with a Kalman filter.
 
