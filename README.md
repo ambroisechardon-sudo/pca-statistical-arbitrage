@@ -13,17 +13,17 @@ Universe: 25 US large caps, 5 sectors (banks, energy, tech, healthcare, consumer
 3. **Factor regression.** $r_{i,t} = \alpha_i + \beta_i^\top F_t + \varepsilon_{i,t}$ by OLS over 60 days.
 4. **Ornstein-Uhlenbeck model.** The cumulative residual is fitted as an AR(1), giving the mean-reversion speed $\kappa$, the equilibrium level $m$, $\sigma_{eq}$, the half-life and the s-score $s = (X_L - m)/\sigma_{eq}$.
 5. **Rolling estimation.** The whole chain is re-estimated every day on trailing windows (252 days for the PCA, 60 days for the regression), with no look-ahead.
-6. **Trading rules.** Open at $|s| > 1.25$, close long at $s > -0.50$ and short at $s < 0.75$, trade only if the half-life is below 30 days.
+6. **Trading rules.** Open at $|s| > 1.25$ (Avellaneda & Lee's entry threshold), close when the residual is back to equilibrium ($s = 0$), trade only if the half-life is below 30 days. Exiting at equilibrium rather than at Avellaneda & Lee's $-0.50$ / $+0.75$ cuts turnover by about 40% for the same gross Sharpe ratio (variants compared on 2011-2015). Higher entry thresholds and less frequent hedge rebalancing were also tested and did not help.
 7. **Hedged backtest.** Net positions $w = \theta - Q(\beta^\top\theta)$ are exactly factor-neutral ($\beta^\top w = 0$, checked numerically to $10^{-16}$). Transaction costs are proportional to the dollars traded.
 
 ## Results (2011-2018)
 
 | | Annual return | Volatility | Sharpe | Max drawdown | Corr. to market |
 |---|---:|---:|---:|---:|---:|
-| Hedged, 0 bp | 2.8% | 5.3% | **0.53** | −11.0% | 0.08 |
-| Hedged, 5 bp | −1.0% | 5.3% | −0.20 | −19.3% | 0.08 |
-| Hedged, 10 bp | −4.9% | 5.3% | −0.92 | −43.6% | 0.08 |
-| Unhedged, 0 bp | 4.8% | 8.3% | 0.57 | −12.3% | 0.23 |
+| Hedged, 0 bp | 2.5% | 4.8% | **0.52** | −11.4% | 0.06 |
+| Hedged, 5 bp | 0.2% | 4.8% | 0.05 | −15.1% | 0.06 |
+| Hedged, 10 bp | −2.1% | 4.8% | −0.43 | −23.0% | 0.06 |
+| Unhedged, 0 bp | 2.0% | 6.3% | 0.31 | −13.2% | 0.10 |
 | Market (equal-weighted) | 12.5% | 15.1% | 0.83 | −20.8% | 1.00 |
 
 Returns are daily P&L divided by gross exposure.
@@ -31,18 +31,18 @@ Returns are daily P&L divided by gross exposure.
 ![Cumulative returns](figures/cumulative_returns.png)
 
 **Takeaways**
-- **The hedge works.** Correlation to the market falls from 0.23 to 0.08, and volatility from 8.3% to 5.3%.
-- **The edge is weak.** The Sharpe ratio of 0.53 before costs over 8 years gives $t \approx 1.5$, which is not statistically significant.
-- **Costs dominate.** The book trades about 30% of its gross exposure every day (entries, exits and daily hedge rebalancing), so the strategy turns negative at 5 bp.
+- **The hedge works.** Correlation to the market falls from 0.10 to 0.06, and volatility from 6.3% to 4.8%; the hedge also raises the Sharpe ratio from 0.31 to 0.52 by removing factor noise.
+- **The edge is weak.** The Sharpe ratio of 0.52 before costs over 8 years gives $t \approx 1.5$, which is not statistically significant.
+- **Costs decide the outcome.** The book trades about 17.5% of its gross exposure every day, mostly when opening and closing positions (the stock and its hedge legs), so the strategy roughly breaks even at 5 bp and loses money at 10 bp.
 - **Comparison with Avellaneda & Lee** (Sharpe about 1.4 over 1997-2007). They used about 1000 stocks rather than 25, 15 factors rather than 3, and an earlier period, before the decay in profitability they themselves documented.
 
 ![Factor weights](figures/factor_weights.png)
 
 ## Limitations and next steps
 
-Limitations: survivorship bias in the stock selection, half-lives biased downward on 60-day windows, a simplified cost model (no borrow cost or market impact), and $k = 3$ chosen on the full sample.
+Limitations: survivorship bias in the stock selection, half-lives biased downward on 60-day windows, a simplified cost model (no borrow cost or market impact), $k = 3$ chosen on the full sample, and the exit rule chosen after comparing variants on 2011-2015.
 
-Next steps: rebalance the hedge only on entries and exits, raise the entry threshold, use 5-6 factors (the Laloux et al. noise correction gives $k = 6$), tighten the half-life filter, extend the universe to 100+ stocks, and estimate time-varying betas with a Kalman filter.
+Next steps: extend the universe to 100+ stocks (with about 13 simultaneous positions, diversification is the main lever), size positions by residual risk ($\pm 1/\sigma_{eq}$), use 5-6 factors (the Laloux et al. noise correction gives $k = 6$), tighten the half-life filter, and estimate time-varying betas with a Kalman filter.
 
 ## Running it
 
